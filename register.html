@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | ThriftDat</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <div class="classic-auth-shell">
+        <div class="classic-card">
+            <nav class="classic-nav">
+                <a href="login.html">Login</a>
+                <a href="register.html" class="active">Register</a>
+            </nav>
+
+            <h1 class="text-2xl font-extrabold text-slate-900">Create an Account</h1>
+            <p class="text-sm text-slate-500 mt-1 mb-6">Join the ThriftDat community!</p>
+
+            <form id="registerForm">
+                <div class="classic-form-row">
+                    <label for="fullName">Full Name:</label>
+                    <input type="text" id="fullName" placeholder="Juan Dela Cruz" required>
+                </div>
+
+                <div class="classic-form-row">
+                    <label for="studentNumber">Student Number:</label>
+                    <input type="text" id="studentNumber" placeholder="23-1234" required>
+                </div>
+
+                <div class="classic-form-row">
+                    <label for="email">QCU Email:</label>
+                    <input type="email" id="email" placeholder="juan.delacruz@qcu.edu.ph" required>
+                </div>
+
+                <div class="classic-form-row">
+                    <label for="password">Password:</label>
+                    <div class="password-container">
+                        <input type="password" id="password" placeholder="Min. 6 characters" required>
+                        <button type="button" id="togglePassword" aria-label="Show password">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="classic-form-row">
+                    <label for="confirmPassword">Confirm Password:</label>
+                    <div class="password-container">
+                        <input type="password" id="confirmPassword" placeholder="Re-enter password" required>
+                        <button type="button" id="toggleConfirmPassword" aria-label="Show password">
+                            <i data-lucide="eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" id="registerSubmitBtn" class="mt-4 w-full max-w-[365px] py-2.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all cursor-pointer">
+                    Register
+                </button>
+            </form>
+
+            <p class="text-xs text-slate-600 mt-5">
+                Already have an account?
+                <a href="login.html" class="text-blue-600 font-semibold hover:underline">Log in here</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+    <script type="module" src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCU CampusShare | Student Buy, Sell & Donate Marketplace</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="style.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        campus: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- ==================== 1. STICKY TOP NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+
+                <!-- Brand Logo -->
+                <a href="#" onclick="resetAllFilters(); return false;" class="flex items-center gap-2.5 shrink-0 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center text-white shadow-md shadow-blue-600/20 group-hover:scale-105 transition-transform">
+                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-extrabold text-lg tracking-tight text-slate-900 leading-none">QCU <span class="text-blue-600">CampusShare</span></span>
+                        <span class="text-[11px] font-medium text-slate-500 tracking-wide mt-0.5">Student Circular Hub</span>
+                    </div>
+                </a>
+
+                <!-- Desktop & Tablet Search Bar -->
+                <div class="hidden md:flex flex-1 max-w-lg mx-4">
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input 
+                            type="text" 
+                            id="searchInputDesktop" 
+                            oninput="handleSearch(this.value)"
+                            placeholder="Search textbooks, calculators, PE uniforms, cables..." 
+                            class="w-full pl-10 pr-4 py-2 bg-slate-100 hover:bg-slate-200/70 focus:bg-white border border-transparent focus:border-blue-500 rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all shadow-inner"
+                        >
+                        <button type="button" id="clearSearchDesktop" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                    <button 
+                        type="button"
+                        onclick="toggleSavedFilter()" 
+                        id="savedFilterBtn"
+                        title="View Saved Items"
+                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+                    >
+                        <i data-lucide="bookmark" class="w-4 h-4"></i>
+                        <span class="hidden lg:inline">Saved</span>
+                        <span id="savedCountBadge" class="inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-100 text-slate-700">0</span>
+                    </button>
+
+                    <button 
+                        type="button"
+                        onclick="openSellerInquiriesModal()" 
+                        title="Inquiries received on your listings"
+                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+                    >
+                        <i data-lucide="messages-square" class="w-4 h-4 text-blue-600"></i>
+                        <span class="hidden md:inline">My Inquiries</span>
+                    </button>
+
+                    <button 
+                        type="button"
+                        onclick="openBuyerInquiriesModal()" 
+                        title="Inquiries you sent to sellers"
+                        class="relative p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 transition-colors flex items-center gap-1.5 text-sm font-medium cursor-pointer"
+                    >
+                        <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+                        <span class="hidden md:inline">Sent Inquiries</span>
+                    </button>
+
+                    <!-- Admin Panel Button -->
+                    <button
+                        type="button"
+                        id="adminPanelBtn"
+                        onclick="openAdminPanel()"
+                        class="hidden items-center gap-1.5 p-2.5 rounded-xl border border-purple-200 bg-purple-50 hover:bg-purple-100 text-purple-700 transition-colors text-sm font-semibold cursor-pointer"
+                    >
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Admin Panel</span>
+                    </button>
+
+                    <button 
+                        type="button"
+                        onclick="openPostModal()" 
+                        class="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                        <span>Post Item</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        id="marketplaceAuthBtn"
+                        onclick="handleMarketplaceAuthClick()"
+                        title="Account / Sign Out"
+                        class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                        <i data-lucide="user-check" class="w-4 h-4 text-blue-600"></i>
+                        <span id="marketplaceAuthLabel" class="hidden xl:inline">Log Out</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search Bar -->
+            <div class="md:hidden pb-3">
+                <div class="relative w-full">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="searchInputMobile" 
+                        oninput="handleSearch(this.value)"
+                        placeholder="Search campus items, books, gear..." 
+                        class="w-full pl-10 pr-9 py-2 bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 rounded-xl text-sm text-slate-800 placeholder-slate-400 outline-none transition-all"
+                    >
+                    <button type="button" id="clearSearchMobile" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category Filter Bar -->
+        <div class="border-t border-slate-100 bg-slate-50/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div id="categoryFilterBar" class="flex items-center gap-2 py-2.5 overflow-x-auto no-scrollbar">
+                    <!-- Category buttons injected via JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO SECTION & REAL-TIME CIRCULAR STATS ==================== -->
+    <section class="bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 text-white relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-blue-400 blur-3xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-emerald-400 blur-3xl"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-11 relative z-10">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+
+                <!-- Left Copy & Listing Type Toggle Tabs -->
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-blue-200 text-xs font-medium mb-4">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Circular Campus Economy • Safe On-Campus Meetups</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        Pass it forward on campus. <br class="hidden sm:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 to-emerald-300">Buy, Sell, or Donate</span> school gear.
+                    </h1>
+                    <p class="text-slate-300 text-sm sm:text-base mt-3 leading-relaxed">
+                        Connect directly with verified fellow students to find affordable textbooks, lab tools, uniforms, and free study supplies—no shipping fees, just quick meetups around campus.
+                    </p>
+
+                    <!-- Listing Type Toggle Tabs -->
+                    <div class="mt-6 inline-flex flex-wrap p-1.5 rounded-2xl bg-slate-950/50 border border-white/10 backdrop-blur-sm gap-1">
+                        <button 
+                            type="button"
+                            onclick="setTypeFilter('ALL')" 
+                            id="tab-ALL"
+                            class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-900 shadow-sm cursor-pointer"
+                        >
+                            All Listings
+                        </button>
+                        <button 
+                            type="button"
+                            onclick="setTypeFilter('SELL')" 
+                            id="tab-SELL"
+                            class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white cursor-pointer"
+                        >
+                            Buy &amp; Sell (₱)
+                        </button>
+                        <button 
+                            type="button"
+                            onclick="setTypeFilter('DONATE')" 
+                            id="tab-DONATE"
+                            class="type-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-300 hover:text-white flex items-center gap-1.5 cursor-pointer"
+                        >
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            Free / Donate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Real-Time Circular Economy Stats -->
+                <div class="flex flex-col gap-2 shrink-0">
+                    <div class="flex items-center justify-end gap-1.5 text-[11px] font-semibold text-emerald-300">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span id="liveStatsSyncLabel">Live Firestore Sync</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 text-center">
+                            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+                                <i data-lucide="recycle" class="w-5 h-5"></i>
+                            </div>
+                            <div id="statItemsRehomed" class="text-xl sm:text-2xl font-extrabold text-white">0</div>
+                            <div class="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Items Rehomed</div>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 text-center">
+                            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
+                                <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+                            </div>
+                            <div id="statStudentSaved" class="text-xl sm:text-2xl font-extrabold text-white">₱0</div>
+                            <div class="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Student ₱ Saved</div>
+                        </div>
+
+                        <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 sm:p-5 text-center">
+                            <div class="w-9 h-9 mx-auto mb-2 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center">
+                                <i data-lucide="users" class="w-5 h-5"></i>
+                            </div>
+                            <div id="statActiveStudents" class="text-xl sm:text-2xl font-extrabold text-white">0</div>
+                            <div class="text-[11px] sm:text-xs text-slate-300 font-medium mt-0.5">Active Students</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. MARKETPLACE GRID SECTION ==================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Firestore Auth / Rules Status Notice Banner -->
+        <div id="firestoreStatusBanner" class="hidden mb-6 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-start sm:items-center gap-3">
+                <div id="firestoreBannerIcon" class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 id="firestoreBannerTitle" class="text-sm font-bold text-slate-900">Firestore Notice</h3>
+                    <p id="firestoreBannerDesc" class="text-xs text-slate-600 mt-0.5">Sign in to sync live campus listings.</p>
+                </div>
+            </div>
+            <div id="firestoreBannerActions" class="flex flex-wrap items-center gap-2 shrink-0"></div>
+        </div>
+
+        <!-- Active Filter Summary & Sort Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+                <h2 id="gridHeading" class="text-lg sm:text-xl font-bold text-slate-900">Campus Marketplace Feed</h2>
+                <p id="resultsCountText" class="text-xs sm:text-sm text-slate-500 mt-0.5">Showing available student listings</p>
+            </div>
+
+            <div class="flex items-center gap-2.5 self-start sm:self-auto">
+                <label for="sortSelect" class="text-xs font-medium text-slate-500">Sort by:</label>
+                <select 
+                    id="sortSelect" 
+                    onchange="handleSort(this.value)"
+                    class="bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 outline-none focus:border-blue-500 shadow-sm cursor-pointer"
+                >
+                    <option value="newest">Newest Posted</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="free-first">Free / Donations First</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Responsive Product Cards Grid -->
+        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <!-- Cards rendered dynamically via JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-16 px-4 bg-white rounded-3xl border border-slate-200/80 shadow-sm">
+            <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="package-search" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">No campus items matched your filter</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto mt-1">
+                Try clearing your search keywords, switching categories, or posting a new item for fellow students!
+            </p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="resetAllFilters()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition-colors cursor-pointer">
+                    Reset All Filters
+                </button>
+                <button 
+                    type="button"
+                    onclick="openPostModal()" 
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-semibold text-sm shadow-md shadow-blue-600/20 transition-all cursor-pointer"
+                >
+                    <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                    <span>Post Item</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold">Q</div>
+                <span class="font-semibold text-slate-700">QCU CampusShare</span>
+                <span>• Student-to-Student Sustainability Initiative</span>
+            </div>
+            <p>Tip: Always meet in well-lit, public campus spots like the Library Lobby or Main Gate.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== 4. '+ POST NEW ITEM' MODAL ==================== -->
+    <div id="postItemModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 animate-slide-up">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="package-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Post Campus Listing</h3>
+                        <p class="text-xs text-slate-500">Sell secondhand gear or donate for free</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePostModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="postItemForm" onsubmit="handlePostSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Listing Type</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="listingType" value="SELL" checked onchange="togglePriceInput()" class="peer sr-only">
+                            <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50/70 transition-all flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-bold">₱</div>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-900">For Sale</div>
+                                    <div class="text-[11px] text-slate-500">Set student price</div>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="cursor-pointer">
+                            <input type="radio" name="listingType" value="DONATE" onchange="togglePriceInput()" class="peer sr-only">
+                            <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-600 peer-checked:bg-emerald-50/70 transition-all flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-900">Free / Donate</div>
+                                    <div class="text-[11px] text-slate-500">Gift to a peer</div>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="itemTitle" class="block text-xs font-semibold text-slate-700 mb-1.5">Item Title *</label>
+                    <input 
+                        type="text" 
+                        id="itemTitle" 
+                        required 
+                        placeholder="e.g., Casio fx-991EX Scientific Calculator" 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm outline-none transition-all"
+                    >
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="itemCategory" class="block text-xs font-semibold text-slate-700 mb-1.5">Category *</label>
+                        <select 
+                            id="itemCategory" 
+                            required 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm bg-white outline-none transition-all"
+                        >
+                            <option value="Books & Reviewers">Books &amp; Reviewers</option>
+                            <option value="Electronics & Peripherals">Electronics &amp; Peripherals</option>
+                            <option value="Uniforms & Bags">Uniforms &amp; Bags</option>
+                            <option value="Dorm & Supplies">Dorm &amp; Supplies</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="itemPrice" class="block text-xs font-semibold text-slate-700 mb-1.5">Price (PHP ₱) *</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₱</span>
+                            <input 
+                                type="number" 
+                                id="itemPrice" 
+                                min="1" 
+                                step="1" 
+                                required 
+                                placeholder="250" 
+                                class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm outline-none transition-all disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="itemCondition" class="block text-xs font-semibold text-slate-700 mb-1.5">Condition *</label>
+                        <select 
+                            id="itemCondition" 
+                            required 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm bg-white outline-none transition-all"
+                        >
+                            <option value="Like New">Like New</option>
+                            <option value="Good">Good</option>
+                            <option value="Used">Used (Functional)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="itemMeetup" class="block text-xs font-semibold text-slate-700 mb-1.5">Campus Meetup Spot *</label>
+                        <select 
+                            id="itemMeetup" 
+                            required 
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm bg-white outline-none transition-all"
+                        >
+                            <option value="Main Gate">Main Gate</option>
+                            <option value="Library Lobby">Library Lobby</option>
+                            <option value="Student Lounge">Student Lounge</option>
+                            <option value="Academic Bldg. Ground Floor">Academic Bldg. Ground Floor</option>
+                            <option value="Campus Canteen">Campus Canteen</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="sellerName" class="block text-xs font-semibold text-slate-700 mb-1.5">Your Name *</label>
+                        <input 
+                            type="text" 
+                            id="sellerName" 
+                            required 
+                            placeholder="Juan Dela Cruz"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 text-sm outline-none"
+                        >
+                    </div>
+                    <div>
+                        <label for="sellerSection" class="block text-xs font-semibold text-slate-700 mb-1.5">Course / Section Badge *</label>
+                        <input 
+                            type="text" 
+                            id="sellerSection" 
+                            required 
+                            value="BSIT 3-A"
+                            placeholder="e.g., BSIT 3-A, BSCS 2-B"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 text-sm outline-none"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <label for="itemDescription" class="block text-xs font-semibold text-slate-700 mb-1.5">Description &amp; Notes *</label>
+                    <textarea 
+                        id="itemDescription" 
+                        rows="3" 
+                        required 
+                        placeholder="Include edition, size, minor flaws, or preferred meetup schedule between classes..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 text-sm outline-none transition-all resize-none"
+                    ></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
+                    <button type="button" onclick="closePostModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                        Cancel
+                    </button>
+                    <button type="submit" id="postItemSubmitBtn" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-md shadow-blue-600/20 transition-all flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Publish to Campus</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== SELLER INQUIRIES MODAL ==================== -->
+    <div id="sellerInquiriesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 animate-slide-up">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                        <i data-lucide="messages-square" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">My Inquiries</h3>
+                        <p class="text-xs text-slate-500">Messages from interested students</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeSellerInquiriesModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="sellerInquiriesList" class="p-6 space-y-4">
+                <div class="text-center py-8">
+                    <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-300"></i>
+                    <p class="text-sm text-slate-500 mt-3">Your received inquiries will appear here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== BUYER SENT INQUIRIES MODAL ==================== -->
+    <div id="buyerInquiriesModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 animate-slide-up">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="message-circle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">My Sent Inquiries</h3>
+                        <p class="text-xs text-slate-500">Replies and updates from sellers</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeBuyerInquiriesModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="buyerInquiriesList" class="p-6 space-y-4">
+                <div class="text-center py-8">
+                    <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-300"></i>
+                    <p class="text-sm text-slate-500 mt-3">Your sent inquiries will appear here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== IMPROVED ADMIN COMMAND CENTER MODAL ==================== -->
+    <div id="adminPanelModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-5xl max-h-[92vh] rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-slide-up">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 text-white shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-purple-500/25 border border-purple-300/30 flex items-center justify-center text-purple-200">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">Admin Command Center</h2>
+                            <span class="px-2 py-0.5 rounded-full bg-purple-500/30 border border-purple-300/30 text-[10px] font-bold uppercase tracking-wider text-purple-200">Verified Admin</span>
+                        </div>
+                        <p class="text-xs text-slate-300 mt-0.5">Moderate listings, manage QCU student accounts, and monitor campus inquiries</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onclick="refreshAdminPanelData()"
+                        title="Refresh Admin Data"
+                        class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span class="hidden sm:inline">Refresh</span>
+                    </button>
+                    <button
+                        type="button"
+                        onclick="closeAdminPanel()"
+                        class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+                    >
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Executive KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 px-6 py-4 bg-slate-50 border-b border-slate-200 shrink-0">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <span>Total Listings</span>
+                        <i data-lucide="package" class="w-4 h-4 text-blue-600"></i>
+                    </div>
+                    <div id="adminKpiTotalListings" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                    <div id="adminKpiListingBreakdown" class="text-[11px] text-slate-500 mt-0.5">0 active • 0 hidden</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <span>Hidden / Flagged</span>
+                        <i data-lucide="eye-off" class="w-4 h-4 text-amber-600"></i>
+                    </div>
+                    <div id="adminKpiHiddenListings" class="text-2xl font-extrabold text-amber-600 mt-1">0</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Moderated from public feed</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <span>QCU Students</span>
+                        <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+                    </div>
+                    <div id="adminKpiUsers" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">Registered campus accounts</div>
+                </div>
+
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/90 shadow-2xs">
+                    <div class="flex items-center justify-between text-xs font-semibold text-slate-500">
+                        <span>Campus Inquiries</span>
+                        <i data-lucide="messages-square" class="w-4 h-4 text-purple-600"></i>
+                    </div>
+                    <div id="adminKpiInquiries" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+                    <div id="adminKpiDeals" class="text-[11px] text-emerald-600 font-medium mt-0.5">0 completed deals</div>
+                </div>
+            </div>
+
+            <!-- Tabs & Search / Filter Toolbar -->
+            <div class="px-6 py-3.5 bg-white border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3 shrink-0">
+                <div class="inline-flex p-1 rounded-xl bg-slate-100 self-start">
+                    <button
+                        type="button"
+                        id="adminTab-listings"
+                        onclick="switchAdminTab('listings')"
+                        class="admin-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-2xs transition-all cursor-pointer"
+                    >
+                        Listings Moderation
+                    </button>
+                    <button
+                        type="button"
+                        id="adminTab-users"
+                        onclick="switchAdminTab('users')"
+                        class="admin-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer"
+                    >
+                        Registered Students
+                    </button>
+                    <button
+                        type="button"
+                        id="adminTab-inquiries"
+                        onclick="switchAdminTab('inquiries')"
+                        class="admin-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer"
+                    >
+                        Inquiries &amp; Deals
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="relative flex-1 sm:w-60">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input
+                            type="text"
+                            id="adminSearchInput"
+                            oninput="handleAdminSearch(this.value)"
+                            placeholder="Search title, student, email..."
+                            class="w-full pl-8 pr-3 py-1.5 rounded-xl bg-slate-100 focus:bg-white border border-transparent focus:border-purple-500 text-xs outline-none"
+                        >
+                    </div>
+                    <div id="adminSubFilters" class="flex items-center gap-1.5 flex-wrap"></div>
+                </div>
+            </div>
+
+            <!-- Scrollable Body Content -->
+            <div id="adminPanelContent" class="p-6 overflow-y-auto flex-1 min-h-0 space-y-3 bg-slate-50/50">
+                <p class="text-slate-500 text-sm">Loading admin data...</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ==================== 5. ITEM DETAIL & INQUIRY MODAL ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 animate-slide-up">
+            <div id="detailBanner" class="relative h-44 sm:h-52 flex items-center justify-center p-6">
+                <button type="button" onclick="closeDetailModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/25 hover:bg-black/40 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+                <div id="detailIconContainer" class="w-20 h-20 rounded-3xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white shadow-lg"></div>
+                <div id="detailBadgesOverlay" class="absolute bottom-4 left-6 flex flex-wrap items-center gap-2"></div>
+            </div>
+
+            <div class="p-6">
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="detailCategory" class="text-xs font-bold uppercase tracking-wider text-blue-600">Category</span>
+                            <span class="text-slate-300">•</span>
+                            <span id="detailPostedAgo" class="text-xs font-medium text-slate-500">Just now</span>
+                        </div>
+                        <h3 id="detailTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Item Title</h3>
+                    </div>
+                    <button type="button" id="detailSaveBtn" onclick="toggleSaveFromDetail()" class="self-start inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+                        <i data-lucide="bookmark" class="w-4 h-4"></i>
+                        <span id="detailSaveText">Save Item</span>
+                    </button>
+                </div>
+
+                <div class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="detailSellerAvatar" class="w-10 h-10 rounded-full bg-blue-600 text-white font-bold text-sm flex items-center justify-center">
+                            JD
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span id="detailSellerName" class="text-sm font-bold text-slate-900">Student Name</span>
+                                <span id="detailSellerSection" class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-[11px] font-bold">BSIT 3-A</span>
+                            </div>
+                            <span class="text-xs text-slate-500 flex items-center gap-1 mt-0.5">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> Verified Campus Student
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700">
+                        <i data-lucide="map-pin" class="w-4 h-4 text-rose-500"></i>
+                        <span>Meetup: <strong id="detailMeetup" class="text-slate-900">Library Lobby</strong></span>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Item Details</h4>
+                    <p id="detailDescription" class="text-sm text-slate-600 leading-relaxed">
+                        Description goes here.
+                    </p>
+                </div>
+
+                <div class="mt-6 pt-5 border-t border-slate-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <i data-lucide="message-square" class="w-4 h-4 text-blue-600"></i>
+                            <span id="chatSectionTitle">Send Inquiry &amp; Arrange Campus Meetup</span>
+                        </h4>
+                        <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Direct to Seller
+                        </span>
+                    </div>
+
+                    <div id="chatMessagesBox" class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 max-h-44 overflow-y-auto space-y-2.5 mb-3"></div>
+
+                    <div id="quickRepliesContainer" class="flex flex-wrap gap-1.5 mb-3"></div>
+
+                    <form onsubmit="handleSendMessage(event)" class="flex items-center gap-2">
+                        <input 
+                            type="text" 
+                            id="chatInput" 
+                            required
+                            placeholder="Ask about availability or propose a meetup time..." 
+                            class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 focus:bg-white border border-transparent focus:border-blue-500 text-sm outline-none transition-all"
+                        >
+                        <button 
+                            type="submit" 
+                            id="chatSubmitBtn"
+                            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
+                        >
+                            <span>Send</span>
+                            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM CONFIRMATION DIALOG ==================== -->
+    <div id="customConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-slide-up">
+            <h3 id="customConfirmTitle" class="text-base font-extrabold text-slate-900">Confirm Action</h3>
+            <p id="customConfirmMessage" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Are you sure?</p>
+            <div class="mt-5 flex items-center justify-end gap-2.5">
+                <button type="button" id="customConfirmCancelBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">
+                    Cancel
+                </button>
+                <button type="button" id="customConfirmOkBtn" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm cursor-pointer">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FIRESTORE RULES & CONFIG SETUP MODAL ==================== -->
+    <div id="firebaseSetupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 animate-slide-up">
+            <div class="sticky top-0 bg-white/95 backdrop-blur-md px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i data-lucide="database" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Firestore Rules &amp; Project Setup</h3>
+                        <p class="text-xs text-slate-500">Fix "Missing or insufficient permissions" in Firebase</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeFirebaseSetupModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1. Required Firestore Security Rules</span>
+                        <button type="button" onclick="copyFirestoreRules()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Copy Rules</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-600 mb-2">
+                        Open <strong>Firebase Console → Firestore Database → Rules</strong>, paste these rules, and click <strong>Publish</strong>:
+                    </p>
+                    <pre id="firestoreRulesCode" class="p-3.5 rounded-2xl bg-slate-900 text-slate-100 text-[11px] leading-relaxed overflow-x-auto font-mono">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+    }
+    match /listings/{listingId} {
+      allow read: if true;
+      allow create: if request.auth != null;
+      allow update, delete: if request.auth != null;
+    }
+    match /inquiries/{inquiryId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null;
+    }
+  }
+}</pre>
+                </div>
+
+                <div class="pt-4 border-t border-slate-100">
+                    <label for="customFirebaseConfigInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                        2. Optional: Connect Your Own Firebase Config (JSON)
+                    </label>
+                    <p class="text-xs text-slate-600 mb-2">
+                        If you do not own project <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">thriftdat-865ec</code>, paste your own Firebase Web App <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">firebaseConfig</code> JSON below:
+                    </p>
+                    <textarea id="customFirebaseConfigInput" rows="4" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}' class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-500 text-xs font-mono outline-none"></textarea>
+                    <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
+                        <button type="button" onclick="resetCustomFirebaseConfig()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer">
+                            Use Default Project
+                        </button>
+                        <button type="button" onclick="saveCustomFirebaseConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                            Save &amp; Reload
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script type="module" src="marketplace.js"></script>
+</body>
+</html>
