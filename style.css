@@ -1,0 +1,138 @@
+/* Custom Scrollbar for smooth category horizontal scrolling */
+.no-scrollbar::-webkit-scrollbar {
+display: none;
+}
+.no-scrollbar {
+-ms-overflow-style: none;
+scrollbar-width: none;
+}
+
+/* Subtle modal entrance animation */
+@keyframes slideUpFade {
+from {
+opacity: 0;
+transform: translateY(16px) scale(0.98);
+}
+to {
+opacity: 1;
+transform: translateY(0) scale(1);
+}
+}
+
+.animate-slide-up {
+animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Classic Auth & Home Layout */
+.classic-auth-shell {
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 1.5rem;
+background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 50%, #eef2ff 100%);
+}
+
+.classic-card {
+width: 100%;
+max-width: 440px;
+background: #ffffff;
+border: 1px solid #e2e8f0;
+border-radius: 1.5rem;
+padding: 2rem 1.75rem;
+box-shadow: 0 20px 35px -15px rgba(15, 23, 42, 0.08);
+text-align: center;
+}
+
+.classic-nav {
+display: flex;
+justify-content: center;
+gap: 1.25rem;
+margin-bottom: 1.25rem;
+padding-bottom: 0.75rem;
+border-bottom: 1px solid #f1f5f9;
+}
+
+.classic-nav a {
+font-size: 0.875rem;
+font-weight: 600;
+color: #475569;
+text-decoration: none;
+padding: 0.35rem 0.75rem;
+border-radius: 0.625rem;
+transition: all 0.15s ease;
+}
+
+.classic-nav a:hover {
+color: #2563eb;
+background-color: #eff6ff;
+}
+
+.classic-nav a.active {
+color: #2563eb;
+background-color: #dbeafe;
+}
+
+.classic-form-row {
+display: flex;
+flex-direction: column;
+align-items: flex-start;
+max-width: 365px;
+margin: 0 auto 0.875rem auto;
+text-align: left;
+}
+
+.classic-form-row label {
+font-size: 0.75rem;
+font-weight: 600;
+color: #334155;
+margin-bottom: 0.35rem;
+}
+
+.classic-form-row input {
+width: 100%;
+padding: 0.625rem 0.875rem;
+font-size: 0.875rem;
+border: 1px solid #cbd5e1;
+border-radius: 0.75rem;
+outline: none;
+transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.classic-form-row input:focus {
+border-color: #2563eb;
+box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.password-container {
+position: relative;
+width: 100%;
+}
+
+.password-container input {
+padding-right: 2.5rem;
+}
+
+.password-container button {
+position: absolute;
+right: 0.65rem;
+top: 50%;
+transform: translateY(-50%);
+background: transparent;
+border: none;
+color: #64748b;
+cursor: pointer;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 0.25rem;
+}
+
+.password-container button:hover {
+color: #0f172a;
+}
+
+.password-container svg {
+width: 1rem;
+height: 1rem;
+}
